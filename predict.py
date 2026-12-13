@@ -68,7 +68,7 @@ def predict_rows(pipeline, rows):
     }
 
 
-def write_submission(path, rows, predictions, prediction_column="target"):
+def write_submission(path, rows, predictions):
     """Save exactly one prediction per test chat without altering literal prices."""
     ids = [row["chat_id"] for row in rows]
     if len(set(ids)) != len(ids):
@@ -86,21 +86,20 @@ def write_submission(path, rows, predictions, prediction_column="target"):
         temporary = Path(file.name)
         try:
             writer = csv.writer(file, lineterminator="\n")
-            writer.writerow(("chat_id", prediction_column))
+            writer.writerow(("chat_id", "target_price"))
             writer.writerows(pairs)
             file.close()
             temporary.replace(path)
         finally:
             temporary.unlink(missing_ok=True)
-    print(f"Готово: {len(pairs)} строк, {path}")
+    print(f"{path}: {len(pairs)} прогнозов")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-dir", type=Path, default=Path("data"))
     parser.add_argument("--cache-dir", type=Path, default=Path(".cache"))
-    parser.add_argument("--output", type=Path, default=Path("submission.csv"))
-    parser.add_argument("--prediction-column", choices=("target", "prediction"), default="target")
+    parser.add_argument("--output", type=Path, default=Path("answer.csv"))
     parser.add_argument("--validate", action="store_true", help="Also print scores on val.csv.")
     args = parser.parse_args()
     pipeline = prepare_pipeline(args.data_dir, args.cache_dir)
@@ -109,7 +108,7 @@ def main():
         evaluate_price_variants(validation, predict_rows(pipeline, validation))
     test = read_chats(args.data_dir / "test.csv")
     predictions = predict_rows(pipeline, test)["Итоговый гибрид"]
-    write_submission(args.output, test, predictions, args.prediction_column)
+    write_submission(args.output, test, predictions)
 
 
 if __name__ == "__main__":

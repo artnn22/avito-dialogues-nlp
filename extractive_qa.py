@@ -148,7 +148,7 @@ def train_epoch(model, windows, optimizer, batch_size, device, pad_id, epoch):
         optimizer.step()
         running_loss += loss.item()
         if step % 100 == 0 or step == len(groups):
-            print(f"Эпоха {epoch} · {step}/{len(groups)} · loss {running_loss / step:.3f}", flush=True)
+            print(f"Эпоха {epoch}, шаг {step}/{len(groups)}, loss {running_loss / step:.3f}", flush=True)
 
 
 @torch.no_grad()
@@ -238,7 +238,8 @@ def run_experiment(model_id, data_dir="data", cache_root=".cache", epochs=2, bat
     fingerprint = hashlib.sha256(train_path.read_bytes() + Path(__file__).read_bytes()).hexdigest()[:12]
     name = model_id.replace("/", "--")
     run_dir = cache_root / "price_qa" / f"{name}-{fingerprint}-e{epochs}-b{batch_size}"
-    print(f"{model_id} · {device} · train {len(fitting)} · калибровка {len(calibration)}", flush=True)
+    print(f"{model_id} на {device}", flush=True)
+    print(f"Обучение {len(fitting)}, калибровка {len(calibration)}", flush=True)
 
     if (run_dir / "training.json").is_file():
         metadata = json.loads((run_dir / "training.json").read_text(encoding="utf-8"))
@@ -249,7 +250,7 @@ def run_experiment(model_id, data_dir="data", cache_root=".cache", epochs=2, bat
         tokenizer, model = load_base(model_id, device, cache_root)
         fit_windows, skipped = make_windows(tokenizer, fitting, training=True)
         calibration_windows, _ = make_windows(tokenizer, calibration)
-        print(f"Окон для обучения {len(fit_windows)}, пропущено диалогов с невыравниваемой ценой {skipped}", flush=True)
+        print(f"Окон для обучения {len(fit_windows)}, пропущено диалогов {skipped}", flush=True)
         optimizer = torch.optim.AdamW(model.parameters(), lr=5e-5)
         for epoch in range(1, epochs + 1):
             train_epoch(model, fit_windows, optimizer, batch_size, device, tokenizer.pad_token_id, epoch)
@@ -284,7 +285,7 @@ def run_experiment(model_id, data_dir="data", cache_root=".cache", epochs=2, bat
         "checkpoint": str(run_dir), "predictions": predictions,
         "chat_ids": [row["chat_id"] for row in validation],
     }
-    print(f"Macro price F1 на val {score:.4f} · порог NONE {metadata['threshold']:.3f}", flush=True)
+    print(f"Macro price F1 на val {score:.4f}, порог NONE {metadata['threshold']:.3f}", flush=True)
     return result
 
 

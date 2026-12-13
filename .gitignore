@@ -9,4 +9,5 @@ __pycache__/
 .DS_Store
 
 # Локальный файл для сдачи
+/answer.csv
 /submission.csv

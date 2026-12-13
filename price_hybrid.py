@@ -441,8 +441,8 @@ def evaluate_price_variants(rows, variants):
             else:
                 wrong += 1
         summaries[name] = (score, by_vertical["Services"], missed, false, wrong)
-        print(f"{name} · Macro price F1 {score:.4f} · Services {by_vertical['Services']:.4f}")
-        print(f"  Services · пропусков {missed}, ложных цен {false}, неверных цен {wrong}")
+        print(f"{name}: Macro price F1 {score:.4f}, F1 Services {by_vertical['Services']:.4f}")
+        print(f"  Ошибки Services: пропуски {missed}, ложные цены {false}, неверные цены {wrong}")
     return summaries
 
 
