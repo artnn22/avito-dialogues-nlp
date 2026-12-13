@@ -1,0 +1,12 @@
+# Датасет и результаты локальных запусков
+/data/
+/.cache/
+
+# Python и Jupyter
+/.venv/
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
+
+# Локальный файл для сдачи
+/submission.csv
